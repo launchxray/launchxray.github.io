@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch X-Ray — who really bought first?</title>
+<link rel="icon" href="logo.png">
+<meta property="og:image" content="logo.png">
+<meta name="description" content="Every day we check the pump.fun launches that graduated and separate organic launches from those pushed by hidden insider buys in their first 5 seconds. Free scanner, public data, open method.">
+<style>
+  :root { --bg:#0b0d10; --card:#13171c; --line:#232a32; --txt:#e8edf2; --mut:#8b97a5; --red:#ff5d5d; --amber:#f5b942; --green:#3ddc84; --acc:#7cc4ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  a { color:var(--acc); text-decoration:none; } a:hover { text-decoration:underline; }
+  .wrap { max-width:1040px; margin:0 auto; padding:28px 18px 60px; }
+  header h1 { font-size:34px; margin:0 0 6px; letter-spacing:-.5px; }
+  header p { color:var(--mut); margin:0; max-width:720px; }
+  .tokenbar { margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; font-size:13px; }
+  .pill { border:1px solid var(--line); border-radius:999px; padding:4px 12px; color:var(--mut); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-top:22px; }
+  h2 { font-size:19px; margin:0 0 12px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+  .kpi { background:#0f1318; border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .kpi b { display:block; font-size:28px; } .kpi span { color:var(--mut); font-size:13px; }
+  .scan { display:flex; gap:10px; flex-wrap:wrap; }
+  .scan input { flex:1; min-width:260px; background:#0f1318; border:1px solid var(--line); color:var(--txt); border-radius:10px; padding:12px; font-size:15px; }
+  .scan button { background:var(--acc); color:#06121e; border:0; border-radius:10px; padding:12px 20px; font-weight:700; cursor:pointer; }
+  .scan button:disabled { opacity:.5; cursor:wait; }
+  #scanout { margin-top:14px; }
+  .verdict { border-radius:10px; padding:12px 14px; font-weight:600; }
+  .red { background:rgba(255,93,93,.12); border:1px solid rgba(255,93,93,.4); }
+  .amber { background:rgba(245,185,66,.12); border:1px solid rgba(245,185,66,.4); }
+  .green { background:rgba(61,220,132,.12); border:1px solid rgba(61,220,132,.4); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mut); font-weight:500; font-size:12px; text-transform:uppercase; letter-spacing:.4px; }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; }
+  .muted { color:var(--mut); } .small { font-size:13px; }
+  .tag { display:inline-block; border-radius:6px; padding:1px 7px; font-size:12px; border:1px solid var(--line); color:var(--mut); }
+  .scroll { overflow-x:auto; }
+  footer { margin-top:30px; color:var(--mut); font-size:12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Launch X-Ray</h1>
+    <p>Who really bought first? Every day we check the pump.fun launches that graduated and separate <b>organic</b> launches from those pushed by <b>hidden insider buys</b> in their first 5 seconds. Public on-chain data, open method, free scanner.</p>
+    <div class="tokenbar" id="tokenbar"></div>
+  </header>
+
+  <section class="card">
+    <h2>Scan a launch</h2>
+    <div class="scan">
+      <input id="mint" placeholder="Paste a pump.fun token address (best on launches up to a few hours old)" autocomplete="off" spellcheck="false">
+      <button id="go">Scan</button>
+    </div>
+    <div id="scanout" class="small muted">Runs in your browser with public Solana nodes. Nothing is stored.</div>
+  </section>
+
+  <section class="card">
+    <h2 id="daytitle">Last 24 hours</h2>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section class="card">
+    <h2>Pushed by insiders <span class="tag">big buys in the first 5 s from fresh or repeat wallets</span></h2>
+    <div class="scroll"><table id="ins"><thead><tr><th>Token</th><th>First 5 s</th><th>Big early wallets (SOL · wallet age at launch)</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Organic <span class="tag">no big hidden buys</span></h2>
+    <div class="scroll"><table id="org"><thead><tr><th>Token</th><th>Buyers in 1st minute</th><th>Graduated after</th><th>Links</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="card small">
+    <h2>Method</h2>
+    <p>We look at every pump.fun launch whose creator was launching for the first time and bought less than 1 SOL, and that graduated within 24 h. For each one we read its first transactions on Solana. A launch is marked <b>pushed by insiders</b> when at least 40 % of the big early buys (≥ 1 SOL in the first 5 seconds) come from wallets created less than 48 hours before the launch, or from low-activity wallets seen doing the same on several launches. Bigger buys from long-active wallets are counted as snipers, not insiders.</p>
+    <p>In our study of 618 launches (Dec 9–15, 2026), about 3 in 4 of the “honest-looking” graduations had big hidden buys in their first seconds. Truly organic launches with a real website and X account graduated far more often when they were actual products or tools.</p>
+    <p class="muted">Labels are statistical signals from public data, not accusations. Nothing here is financial advice.</p>
+  </section>
+  <footer id="foot"></footer>
+</div>
+<script src="scan.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const short = (w) => w.slice(0, 4) + '…' + w.slice(-4);
+const solscan = (a) => 'https://solscan.io/account/' + a;
+const ago = (h) => h === null || h === undefined ? 'active wallet' : h < 1 ? '< 1 h old' : h < 48 ? h.toFixed(0) + ' h old' : (h / 24).toFixed(0) + ' days old';
+function safeUrl(u) { try { const x = new URL(u); return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : null; } catch (e) { return null; } }
+
+async function loadReport() {
+  let d;
+  try { d = await (await fetch('data/latest.json', { cache: 'no-store' })).json(); } catch (e) { $('#daytitle').textContent = 'Report not available yet'; return; }
+  const tb = [];
+  if (d.brand && d.brand.ca) tb.push('<span class="pill">$' + esc(d.brand.ticker) + ' · <span class="mono">' + esc(short(d.brand.ca)) + '</span></span>');
+  if (d.brand && d.brand.x) tb.push('<a class="pill" href="' + esc(safeUrl(d.brand.x) || '#') + '" target="_blank" rel="noopener">X</a>');
+  tb.push('<span class="pill">updated ' + esc(new Date(d.generated * 1000).toUTCString().slice(5, 22)) + ' UTC</span>');
+  $('#tokenbar').innerHTML = tb.join('');
+  const R = d.rows, ins = R.filter((r) => r.insider), org = R.filter((r) => !r.insider && !r.brand);
+  $('#kpis').innerHTML = [
+    [R.length, 'honest-looking launches graduated'], [ins.length, 'pushed by insiders'], [org.length, 'organic'],
+    [org.length ? Math.round(org.map((r) => r.n60).sort((a, b) => a - b)[Math.floor(org.length / 2)]) : 0, 'median buyers in the 1st minute (organic)'],
+  ].map(([v, l]) => '<div class="kpi"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>').join('');
+  const tok = (r) => '<b>' + esc(r.nm) + '</b> <span class="muted">$' + esc(r.sy) + '</span><br><a class="mono" href="https://pump.fun/coin/' + esc(r.m) + '" target="_blank" rel="noopener">' + esc(short(r.m)) + '</a>';
+  $('#ins tbody').innerHTML = ins.map((r) => '<tr><td>' + tok(r) + '</td><td>' + (r.big || []).reduce((a, b) => a + b[1], 0).toFixed(1) + ' SOL' + (r.b0o >= 1 ? '<br><span class="muted small">' + r.b0o.toFixed(1) + ' SOL in the creation block</span>' : '') + '</td><td class="small">' +
+    (r.big || []).slice(0, 4).map((b) => '<a class="mono" href="' + solscan(b[0]) + '" target="_blank" rel="noopener">' + esc(short(b[0])) + '</a> ' + b[1].toFixed(1) + ' SOL · ' + esc(ago(b[3])) + (b[4] > 1 ? ' · seen on ' + b[4] + ' launches' : '')).join('<br>') + '</td></tr>').join('') || '<tr><td colspan="3" class="muted">None today.</td></tr>';
+  $('#org tbody').innerHTML = org.map((r) => {
+    const links = [safeUrl(r.twitter) ? '<a href="' + esc(safeUrl(r.twitter)) + '" target="_blank" rel="noopener">X</a>' : '', safeUrl(r.website) ? '<a href="' + esc(safeUrl(r.website)) + '" target="_blank" rel="noopener">site</a>' : ''].filter(Boolean).join(' · ');
+    return '<tr><td>' + tok(r) + (r.desc ? '<br><span class="muted small">' + esc(r.desc.slice(0, 120)) + '</span>' : '') + '</td><td>' + esc(r.n60) + '</td><td>' + esc(r.tmin) + ' min</td><td>' + (links || '<span class="muted">—</span>') + '</td></tr>';
+  }).join('') || '<tr><td colspan="4" class="muted">None today.</td></tr>';
+  $('#foot').innerHTML = 'Data: Solana mainnet, pump.fun program. Window: last ' + esc(d.hours) + ' h. ' + (d.brand && d.brand.note ? esc(d.brand.note) : '');
+}
+
+$('#go').onclick = async () => {
+  const m = $('#mint').value.trim(), out = $('#scanout');
+  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m)) { out.innerHTML = '<span class="muted">That does not look like a Solana address.</span>'; return; }
+  $('#go').disabled = true;
+  try {
+    const r = await XRAY.scan(m, (s) => { out.innerHTML = '<span class="muted">' + esc(s) + '</span>'; });
+    if (r.error) { out.innerHTML = '<span class="muted">' + esc(r.error) + '</span>'; return; }
+    out.innerHTML = '<div class="verdict ' + r.level + '">' + esc(r.verdict) + '</div>' +
+      '<p class="small muted">Creator bought ' + r.devSol.toFixed(2) + ' SOL · other wallets in the creation block: ' + r.slot0Others.toFixed(2) + ' SOL · ' + r.buyers5 + ' buyers in the first 5 s (' + r.total5.toFixed(2) + ' SOL)</p>' +
+      '<table><thead><tr><th>Early wallet</th><th>Bought (first 5 s)</th><th>Wallet</th></tr></thead><tbody>' +
+      r.top.map((b) => '<tr><td><a class="mono" href="' + solscan(b.w) + '" target="_blank" rel="noopener">' + esc(short(b.w)) + '</a></td><td>' + b.sol.toFixed(2) + ' SOL</td><td>' + (b.n === undefined ? '<span class="muted">small buy</span>' : esc(b.fresh ? 'fresh: created ' + ago(b.ageH).replace(' old', '') + ' before launch' : b.ageH === null ? (b.n >= 1000 ? 'very active wallet' : 'older wallet') : ago(b.ageH))) + '</td></tr>').join('') + '</tbody></table>';
+  } catch (e) { out.innerHTML = '<span class="muted">Public node busy, try again in a minute (' + esc(e.message).slice(0, 80) + ').</span>'; }
+  finally { $('#go').disabled = false; }
+};
+loadReport();
+const qm = new URLSearchParams(location.search).get('m');
+if (qm) { $('#mint').value = qm; $('#go').click(); }
+$('#mint').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#go').click(); });
+</script>
+</body>
+</html>
